@@ -244,7 +244,14 @@ export function SiteShell({ children }: { children: ReactNode }) {
                     {page.label}
                   </Link>
                 ))}
-                {product.id === "pos" ? <a href={site.posUrl}>Log in to POS</a> : null}
+                {product.id === "pos" ? (
+                  <>
+                    <a href={site.androidStoreUrl} target="_blank" rel="noopener noreferrer">
+                      Android app on Google Play
+                    </a>
+                    <a href={site.posUrl}>Log in to POS</a>
+                  </>
+                ) : null}
               </div>
             ))}
             <div>
