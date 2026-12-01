@@ -9,6 +9,33 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
+# Product pages moved under their product (1 December 2026). Permanent
+# redirects keep old links and search results working. Keep these above the 404.
+[[redirects]]
+  from = "/features"
+  to = "/products/pos/features/"
+  status = 301
+
+[[redirects]]
+  from = "/pricing"
+  to = "/products/pos/pricing/"
+  status = 301
+
+[[redirects]]
+  from = "/hardware"
+  to = "/products/pos/hardware/"
+  status = 301
+
+[[redirects]]
+  from = "/integrations"
+  to = "/products/pos/integrations/"
+  status = 301
+
+[[redirects]]
+  from = "/billing"
+  to = "/products/pos/"
+  status = 301
+
 # Static prerendered routes are served directly; unknown paths get a real 404.
 [[redirects]]
   from = "/*"

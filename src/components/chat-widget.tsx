@@ -4,12 +4,14 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUp, Square, X } from "lucide-react";
 import { site } from "@/data/site";
 import { Brand } from "./brand";
+import { Markdown } from "@/lib/markdown";
+import { currentRegion } from "@/lib/region";
 
 type Message = { role: "user" | "assistant"; content: string };
 type StreamEvent =
   { type: "delta"; text: string } | { type: "done" } | { type: "error"; message: string };
 
-const suggestions = ["What is Aestrox POS?", "How does pricing work?", "Can I use my printer?"];
+const suggestions = ["What is Aestrox POS?", "How much does it cost?", "Can I use my printer?"];
 const MAX_INPUT_HEIGHT = 132;
 
 /** Reads the assistant's newline-delimited JSON stream, one event per line. */
@@ -128,7 +130,7 @@ export default function ChatWidget({
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history }),
+        body: JSON.stringify({ messages: history, region: currentRegion() }),
         signal: controller.signal,
       });
       if (!response.ok) {
@@ -234,12 +236,20 @@ export default function ChatWidget({
             {messages.map((message, index) => (
               <div className={`chat-bubble ${message.role}`} key={index}>
                 <span className="sr-only">{message.role === "user" ? "You" : "Aestrox"}: </span>
-                {message.content}
+                {message.role === "assistant" ? (
+                  <div className="chat-markdown">
+                    <Markdown text={message.content} />
+                  </div>
+                ) : (
+                  message.content
+                )}
               </div>
             ))}
             {draft ? (
-              <div className="chat-bubble streaming" aria-hidden="true">
-                {draft}
+              <div className="chat-bubble assistant streaming" aria-hidden="true">
+                <div className="chat-markdown">
+                  <Markdown text={draft} />
+                </div>
                 <span className="chat-caret" />
               </div>
             ) : null}

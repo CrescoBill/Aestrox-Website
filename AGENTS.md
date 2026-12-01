@@ -2,3 +2,7 @@
 - Show the product only with real captures of Aestrox POS (fictional Demo Bistro data) from `public/product`, presented as fixed slices of the interface on quiet stages. Never redraw product UI by hand and don't add a full-screen screenshot viewer.
 - Product captures are produced by `marketing/video/scripts/capture-website.ts` in the Aestrox POS repository, which also writes `src/data/product-images.json` (size and alt text for each image).
 - Share navigation, demo dialogs, and scroll reveals through SiteShell in the root layout so every page stays consistent.
+- Product pages live under `/products/<id>/` and are listed in the `products` registry in `src/data/site.ts`; pricing always belongs to a product. Keep the 301s in `netlify.toml` when moving a page.
+- Prices come only from `plans` in `src/data/site.ts` (INR for India, USD elsewhere). Show regional values with `Regional` from `src/lib/region.tsx`; never hard-code a price in copy or articles.
+- Say what the product does. Do not list missing features or "coming soon"; never claim a capability the product lacks.
+- Blog articles live in `src/content/blog.ts`. Keep `public/llms.txt` in step with prices, pages and articles; `src/test/discoverability.test.ts` checks it.

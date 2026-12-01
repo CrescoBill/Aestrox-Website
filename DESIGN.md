@@ -34,7 +34,10 @@ An established-feeling software company, not an MVP pitch. Aestrox is the parent
 brand; Aestrox POS is the first product. The audience is independent hospitality
 businesses, initially in India, with team locations in Mangalore, Dubai and Dublin.
 English marketing register. No invented adoption statistics, testimonials,
-payment integrations, published prices or claims of universal printer support.
+payment integrations or claims of universal printer support. Plan prices are
+published (1 December 2026) from `plans` in `src/data/site.ts`: INR for visitors
+in India, USD elsewhere, chosen in the browser (see `src/lib/region.tsx`).
+Copy states what the product does; it never lists what it lacks or "coming soon".
 
 The signature is the real product: slices of the actual Aestrox POS interface (menu,
 order, customiser, kitchen tickets, tables, dashboard, receipt, phone) captured from
@@ -136,3 +139,21 @@ route loading; no artificial wait. Lucide is the single UI icon family.
 - Don't claim automatic UPI verification, certified hardware or inventory that is not shipped.
 - Don't embed third-party social feeds, tracking or remote fonts by default.
 - Don't replace original approved Aestrox artwork with a new approximation.
+
+## Products, pricing and blog, 1 December 2026
+
+Aestrox is the parent of several products. Each product owns its pages under
+`/products/<id>/` (overview, features, pricing, devices, integrations) with a
+product sub-navigation; pricing always belongs to a product. The header Pricing
+link goes straight to the only product's pricing and becomes a menu once a second
+product joins `products`. Old top-level product URLs redirect in `netlify.toml`.
+
+Pricing cards default to yearly billing: struck-through full price, the yearly
+price, a "Save" pill and the monthly equivalent. Both currencies are prerendered
+and CSS shows the visitor's one, so there is no flash and no hydration mismatch.
+
+The blog at `/blog/` uses the shared Markdown renderer (`src/lib/markdown.tsx`),
+which also formats assistant replies. Articles live in `src/content/blog.ts`,
+answer the question in the first paragraph, use a real product capture, end with
+FAQs and link to product pages. Keep fixed prices out of articles; link to
+pricing instead.

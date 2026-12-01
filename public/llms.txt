@@ -1,38 +1,55 @@
 # Aestrox
 
-> Aestrox is a business software company. Its first product, Aestrox POS, is point of sale (POS) and billing software for cafés and restaurants. It runs in the web browser and as an Android app, prints GST receipts with CGST and SGST, sends kitchen tickets (KOT) to a kitchen display, manages tables, and gives owners a daily sales dashboard. Every new business gets a 14-day free trial with setup help from the Aestrox team.
+> Aestrox is a business software company building a family of products for businesses. Its first product, Aestrox POS, is point of sale (POS) and billing software for cafés and restaurants. It runs in the web browser and as an Android app, prints GST receipts with CGST and SGST, sends kitchen tickets (KOT) to a kitchen display, manages tables, and gives owners a daily sales dashboard. Plans start at ₹499 a month in India and $19 a month elsewhere, and every new business gets a 14-day free trial with setup help from the Aestrox team.
 
-Aestrox POS suits cafés, bakeries, takeaways, quick-service restaurants (QSR), cloud kitchens and dine-in restaurants. Sales are handled from Mangalore, India, with contacts in Dublin, Ireland and Dubai, UAE.
+Aestrox POS suits cafés, bakeries, takeaways, quick-service restaurants (QSR) and dine-in restaurants. Sales are handled from Mangalore, India, with team contacts in Dublin, Ireland and Dubai, UAE.
 
 ## Aestrox POS at a glance
 
 - Billing: takeaway, delivery and dine-in orders by token or table; sizes (half/full), spice levels, add-ons and kitchen notes; save a bill and settle it later; keyboard shortcuts at the counter.
-- Payments: record cash, card and UPI taken on your existing card machine or UPI QR. Aestrox is not a payment gateway and does not process or verify payments.
+- Payments: settle every bill by cash, card or UPI; each payment is saved on its receipt and in the sales dashboard's payment mix.
 - GST receipts: numbered receipts with CGST and SGST, 58 mm, 80 mm and A4 layouts, reprints and reversals.
 - Discounts and coupon codes, applied before tax.
-- Kitchen: kitchen order tickets (KOT), a live kitchen display (new, preparing, ready), printed tickets when needed.
+- Kitchen: kitchen order tickets (KOT), a live kitchen display (new, preparing, ready) and printed tickets whenever the kitchen wants paper.
 - Tables: table map grouped by floor area, free/occupied status, time seated and bill so far.
 - Menu: categories, sizes, add-ons, GST rate per item, availability on/off, photos or icons, drag to reorder; import a menu from Excel, PDF or a photo.
 - Reports: sales dashboard compared with yesterday, sales by hour, busiest hour, payment and order-type mix, day-end summary and Excel export for your accountant.
 - Team: owner, cashier, waiter and kitchen roles; access by location; multiple locations under one organisation.
-- Devices: web browser on computers and tablets, Android phones and tablets; Bluetooth, USB and network (LAN) thermal receipt printers on Android, and system printing in the browser.
+- Devices: web browser on computers and tablets, Android phones and tablets; USB, Bluetooth and network thermal receipt printers from Android, and any printer through the browser.
 
-## Plans
+## Pricing
 
-- Lite: counter billing for cafés, bakeries, takeaways and quick-service counters. Billing, GST receipts, discounts, menu, reports, owner and cashier accounts.
-- Standard: everything in Lite plus table management, kitchen tickets (KOT), the kitchen display, and waiter and kitchen accounts. For restaurants with dine-in tables and a kitchen.
-- Monthly or annual billing. Prices are quoted per business; contact sales. 14-day free trial of everything.
+Visitors in India see prices in Indian rupees; visitors elsewhere see US dollars.
+
+India (INR, prices include GST):
+
+- Lite: ₹499 a month, or ₹3,999 a year when paid yearly (was ₹5,999).
+- Standard: ₹999 a month, or ₹7,999 a year when paid yearly (was ₹11,999).
+
+Outside India (USD, prices include tax):
+
+- Lite: $19 a month, or $149 a year when paid yearly (was $229).
+- Standard: $39 a month, or $299 a year when paid yearly (was $469).
+
+Lite is counter billing for cafés, bakeries, takeaways and quick-service counters: billing, GST receipts, discounts, menu, reports, owner and cashier accounts. Standard adds table management, kitchen tickets (KOT), the kitchen display, and waiter and kitchen accounts, for restaurants with dine-in tables and a kitchen. Every plan starts with a 14-day free trial of everything.
 
 ## Key pages
 
-- [Home](https://aestrox.com/): overview of Aestrox and Aestrox POS
+- [Home](https://aestrox.com/): Aestrox and its products
 - [Aestrox POS](https://aestrox.com/products/pos/): restaurant and café POS billing software
-- [Features](https://aestrox.com/features/): ordering, kitchen, tables, receipts, reports, menu and team
-- [Pricing](https://aestrox.com/pricing/): Lite and Standard plans compared
-- [Hardware](https://aestrox.com/hardware/): devices and receipt printers that work with Aestrox POS
-- [Integrations](https://aestrox.com/integrations/): payments, printers and other systems
+- [Features](https://aestrox.com/products/pos/features/): ordering, kitchen, tables, receipts, reports, menu and team
+- [Pricing](https://aestrox.com/products/pos/pricing/): Lite and Standard plans compared
+- [Devices and printing](https://aestrox.com/products/pos/hardware/): devices and receipt printers for Aestrox POS
+- [Integrations](https://aestrox.com/products/pos/integrations/): printers, payment methods, menu import and Excel export
 - [About](https://aestrox.com/about/): the company and where it works
 - [Contact](https://aestrox.com/contact/): sales, demos and support
+
+## Guides
+
+- [How to choose a POS for your restaurant or café](https://aestrox.com/blog/how-to-choose-a-restaurant-pos/): a 12-point checklist
+- [What is a KOT?](https://aestrox.com/blog/what-is-kot-kitchen-order-ticket/): kitchen order tickets explained
+- [58 mm vs 80 mm receipt printers](https://aestrox.com/blog/58mm-vs-80mm-thermal-receipt-printer/): which one a restaurant should buy
+- [All guides](https://aestrox.com/blog/)
 
 ## Get the app
 

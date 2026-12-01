@@ -1,35 +1,50 @@
-import { readFile, writeFile, access } from "node:fs/promises";
+import { readFile, writeFile, access, readdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import path from "node:path";
 const root = path.resolve("dist/client");
-const routes = [
-  "/",
-  "/products/pos",
-  "/features",
-  "/hardware",
-  "/pricing",
-  "/about",
-  "/contact",
-  "/integrations",
-  "/privacy",
-  "/terms",
-  "/cookies",
-];
+const origin = "https://aestrox.com";
 await access(path.join(root, "index.html"));
 await access(path.join(root, "llms.txt"));
-// Netlify serves each prerendered page at /path/ and redirects /path there, so
-// list the final URLs (matching the canonical links) instead of redirects.
-const lastmod = new Date().toISOString().slice(0, 10);
+
+// Every prerendered page is a folder with an index.html. Discover them instead
+// of keeping a list, so new product pages and blog articles join the sitemap.
+async function findPages(dir, route = "/") {
+  const pages = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    if (entry.isFile() && entry.name === "index.html") pages.push(route);
+    if (entry.isDirectory() && entry.name !== "assets" && !entry.name.startsWith("_")) {
+      pages.push(...(await findPages(path.join(dir, entry.name), route + entry.name + "/")));
+    }
+  }
+  return pages;
+}
+const fileFor = (route) => path.join(root, route.slice(1), "index.html");
+const routes = (await findPages(root)).sort();
+
+// Netlify serves each page at /path/ and redirects /path there. List a page only
+// when it is indexable and its canonical link is its own final URL.
+const buildDate = new Date().toISOString().slice(0, 10);
+const entries = [];
+for (const route of routes) {
+  if (route === "/404/") continue;
+  const html = await readFile(fileFor(route), "utf8");
+  if (/<meta[^>]+name="robots"[^>]+noindex/i.test(html)) continue;
+  const canonical = html.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/i)?.[1];
+  if (canonical !== origin + route) continue;
+  const modified = html.match(/property="article:modified_time" content="([^"]+)"/i)?.[1];
+  entries.push({ route, lastmod: modified ?? buildDate });
+}
+for (const required of ["/", "/products/pos/", "/products/pos/pricing/", "/blog/"]) {
+  if (!entries.some((entry) => entry.route === required)) {
+    throw new Error(`The sitemap is missing ${required}; check its canonical link.`);
+  }
+}
 const sitemap =
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  routes
+  entries
     .map(
-      (route) =>
-        "  <url><loc>https://aestrox.com" +
-        (route === "/" ? "/" : route + "/") +
-        "</loc><lastmod>" +
-        lastmod +
-        "</lastmod></url>",
+      (entry) =>
+        `  <url><loc>${origin}${entry.route}</loc><lastmod>${entry.lastmod}</lastmod></url>`,
     )
     .join("\n") +
   "\n</urlset>\n";
@@ -72,8 +87,8 @@ await writeFile(
 // script execution just to serve a static React site. The common hash set also
 // covers client-side navigation between routes.
 const scriptHashes = new Set();
-for (const route of [...routes, "/billing", "/404", "/thanks"]) {
-  const file = path.join(root, route === "/" ? "index.html" : route.slice(1) + "/index.html");
+for (const route of routes) {
+  const file = fileFor(route);
   const originalHtml = await readFile(file, "utf8");
   // HTML parsers turn literal NUL characters into replacement characters.
   // Escape serialized route IDs before hashing so hydration receives the same
@@ -106,4 +121,6 @@ const csp =
   [...scriptHashes].join(" ") +
   "; style-src 'self' 'unsafe-inline'; upgrade-insecure-requests";
 await writeFile(path.join(root, "_headers"), "/*\n  Content-Security-Policy: " + csp + "\n");
-console.log("Static routes, 404, sitemap and hash-based CSP prepared.");
+console.log(
+  `Static routes (${routes.length}), 404, sitemap (${entries.length} URLs) and hash-based CSP prepared.`,
+);

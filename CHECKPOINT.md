@@ -103,3 +103,29 @@ email delivery, provider uptime, universal device compatibility or legal complia
 Read `README.md` and `DESIGN.md`. Public contacts, FAQs, product registry and the
 Android link are in `src/data/site.ts`. Keep future product facts consistent with
 the assistant prompt, and retain the user's plain-copy/no-decorative-arrow preference.
+
+## SEO, products, pricing and blog (1 December 2026)
+
+- Round 1 (deployed): trailing-slash canonicals and sitemap, robots.txt naming AI
+  crawlers, `public/llms.txt`, Organization/WebSite/SoftwareApplication/FAQPage data.
+- Product pages moved under `/products/pos/` with a product sub-navigation and
+  301 redirects from `/features`, `/pricing`, `/hardware`, `/integrations`, `/billing`.
+- Published prices with yearly discount display. India (INR): Lite ₹499/month,
+  ₹3,999/year (was ₹5,999); Standard ₹999/month, ₹7,999/year (was ₹11,999).
+  Outside India (USD, set above conversion at about ₹92/$): Lite $19/month,
+  $149/year (was $229); Standard $39/month, $299/year (was $469). Region comes from
+  the browser time zone (language fallback), defaulting to India for crawlers;
+  `?region=international` previews USD. Offers for both currencies are in the
+  structured data; titles and meta descriptions stay in INR for Indian search.
+- Copy now states what the product does (payments, printers, integrations, FAQs);
+  the assistant follows the same rule, quotes the visitor's currency and renders
+  Markdown links, bold and lists. Legal pages were deliberately left unchanged.
+- Blog at `/blog/` with three guides and BlogPosting/FAQ data; the sitemap now
+  discovers every prerendered page.
+- Enquiries carry `plan` and `price-region` (Netlify form blueprint updated).
+- Removed Dubai from the company page until it has a number; the footer keeps it.
+- Verification: typecheck, 55 unit tests, lint (no errors), production build with
+  CSP hash for the region script, and browser checks of pricing (both regions,
+  monthly/yearly, desktop and mobile), blog article, integrations, about and the
+  chat Markdown rendering with a mocked reply. `npm run test:browser` was updated
+  but not run. Redirects are verified only after deploy.

@@ -1,5 +1,5 @@
 import logo from "@/assets/aestrox-logo-clean.png";
-import { faqs, posFeatures, site } from "./site";
+import { faqs, formatRupees, plans, posFeatures, site } from "./site";
 
 /**
  * Public URL for a route. Netlify serves prerendered pages at `/path/`, and
@@ -24,7 +24,7 @@ const organization = {
     "Aestrox builds business software. Its first product, Aestrox POS, is point of sale and billing software for cafés and restaurants, on the web and Android.",
   email: site.email,
   telephone: site.phone,
-  sameAs: [...site.socials.map((social) => social.url), ...site.profileUrls],
+  sameAs: site.socials.map((social) => social.url),
   contactPoint: [
     {
       "@type": "ContactPoint",
@@ -53,8 +53,38 @@ const website = {
   publisher: { "@id": organizationId },
 };
 
-// No offers/price or aggregateRating: plans are quoted, and ratings must come
-// from real reviews (the Play Store shows its own).
+// Published plan prices from site.ts. No aggregateRating: ratings must come from
+// real reviews (the Play Store shows its own).
+const offerRegions = [
+  { currency: "INR", eligibleRegion: { "@type": "Country", name: "IN" } },
+  { currency: "USD", eligibleRegion: undefined },
+] as const;
+const posOffers = plans.flatMap((plan) =>
+  offerRegions.flatMap(({ currency, eligibleRegion }) =>
+    (
+      [
+        ["monthly", "P1M", "month"],
+        ["annual", "P1Y", "year"],
+      ] as const
+    ).map(([key, billingDuration, unitText]) => ({
+      "@type": "Offer",
+      name: `Aestrox POS ${plan.name}, ${key === "annual" ? "yearly" : "monthly"} (${currency})`,
+      price: String(plan.prices[currency][key]),
+      priceCurrency: currency,
+      url: pageUrl("/products/pos/pricing"),
+      ...(eligibleRegion ? { eligibleRegion } : {}),
+      priceSpecification: {
+        "@type": "UnitPriceSpecification",
+        price: String(plan.prices[currency][key]),
+        priceCurrency: currency,
+        billingDuration,
+        unitText,
+        valueAddedTaxIncluded: true,
+      },
+    })),
+  ),
+);
+
 const posApplication = {
   "@type": "SoftwareApplication",
   "@id": posAppId,
@@ -63,8 +93,7 @@ const posApplication = {
   applicationCategory: "BusinessApplication",
   applicationSubCategory: "Restaurant and café point of sale (POS) and billing software",
   operatingSystem: "Web browser, Android",
-  description:
-    "Restaurant and café POS billing software with GST receipts (CGST and SGST), kitchen tickets (KOT), a kitchen display, table management, menu management, discounts, team roles and a sales dashboard. Runs in the browser and on Android, with a 14-day free trial.",
+  description: `Restaurant and café POS billing software with GST receipts (CGST and SGST), kitchen tickets (KOT), a kitchen display, table management, menu management, discounts, team roles and a sales dashboard. Runs in the browser and on Android, from ${formatRupees(plans[0].prices.INR.monthly)} a month with a ${site.trialDays}-day free trial.`,
   featureList: posFeatures.join(", "),
   installUrl: site.androidStoreUrl,
   downloadUrl: site.androidStoreUrl,
@@ -72,6 +101,7 @@ const posApplication = {
   image: `${site.origin}/social-preview.png`,
   publisher: { "@id": organizationId },
   sameAs: [site.androidStoreUrl],
+  offers: posOffers,
 };
 
 const faqPage = {
@@ -103,5 +133,3 @@ export const posStructuredData = {
     },
   ],
 };
-
-export type StructuredData = typeof companyStructuredData | typeof posStructuredData;

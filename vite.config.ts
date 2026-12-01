@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import tailwindcss from "@tailwindcss/vite";
 import tsconfigPaths from "vite-tsconfig-paths";
+import { articles } from "./src/content/blog";
 
 export default defineConfig({
   plugins: [
@@ -15,6 +16,8 @@ export default defineConfig({
         crawlLinks: false,
         failOnError: true,
       },
+      // Dynamic routes are not discovered automatically: list every article.
+      pages: articles.map((article) => ({ path: `/blog/${article.slug}` })),
       sitemap: { host: "https://aestrox.com" },
     }),
     tailwindcss(),

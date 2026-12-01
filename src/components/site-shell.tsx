@@ -29,10 +29,49 @@ const ChatWidget = lazy(() => import("./chat-widget"));
 const DemoContext = createContext<(enquiry?: Enquiry) => void>(() => {});
 export const useDemo = () => useContext(DemoContext);
 export const siteLinks = [
-  { label: "Pricing", to: "/pricing" },
+  { label: "Blog", to: "/blog" },
   { label: "Company", to: "/about" },
   { label: "Contact", to: "/contact" },
 ] as const;
+
+/**
+ * Pricing always belongs to a product. With one product the menu links straight
+ * to its pricing; with more it becomes a dropdown listing each product's plans.
+ */
+function PricingNav() {
+  const [only] = products;
+  if (products.length === 1 && only) {
+    return (
+      <Link to={only.pricingHref} activeProps={{ className: "nav-active" }}>
+        Pricing
+      </Link>
+    );
+  }
+  return (
+    <Dropdown.Root>
+      <Dropdown.Trigger className="nav-dropdown">
+        Pricing <ChevronDown size={14} />
+      </Dropdown.Trigger>
+      <Dropdown.Portal>
+        <Dropdown.Content className="product-dropdown" sideOffset={18} align="start">
+          {products.map((product) => (
+            <Dropdown.Item key={product.id} asChild>
+              <Link to={product.pricingHref}>
+                <span className="product-nav-mark">A</span>
+                <span>
+                  <strong>{product.name} pricing</strong>
+                  <small>
+                    {product.shortName} {product.audience}
+                  </small>
+                </span>
+              </Link>
+            </Dropdown.Item>
+          ))}
+        </Dropdown.Content>
+      </Dropdown.Portal>
+    </Dropdown.Root>
+  );
+}
 const socialIcons = { Instagram, Facebook, LinkedIn: Linkedin };
 
 export function SiteShell({ children }: { children: ReactNode }) {
@@ -105,6 +144,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
                 </Dropdown.Content>
               </Dropdown.Portal>
             </Dropdown.Root>
+            <PricingNav />
             {siteLinks.map((link) => (
               <Link key={link.to} to={link.to} activeProps={{ className: "nav-active" }}>
                 {link.label}
@@ -140,6 +180,11 @@ export function SiteShell({ children }: { children: ReactNode }) {
                     {products.map((product) => (
                       <Link to={product.href} key={product.id}>
                         {product.name}
+                      </Link>
+                    ))}
+                    {products.map((product) => (
+                      <Link to={product.pricingHref} key={product.id + "-pricing"}>
+                        {products.length === 1 ? "Pricing" : `${product.name} pricing`}
                       </Link>
                     ))}
                     {siteLinks.map((link) => (
@@ -191,20 +236,21 @@ export function SiteShell({ children }: { children: ReactNode }) {
                 })}
               </div>
             </div>
-            <div>
-              <h2>Products</h2>
-              {products.map((product) => (
-                <Link key={product.id} to={product.href}>
-                  {product.name}
-                </Link>
-              ))}
-              <Link to="/hardware">Devices & printing</Link>
-              <Link to="/pricing">Plans & pricing</Link>
-              <a href={site.posUrl}>Log in to POS</a>
-            </div>
+            {products.map((product) => (
+              <div key={product.id}>
+                <h2>{product.name}</h2>
+                {product.pages.map((page) => (
+                  <Link key={page.to} to={page.to}>
+                    {page.label}
+                  </Link>
+                ))}
+                {product.id === "pos" ? <a href={site.posUrl}>Log in to POS</a> : null}
+              </div>
+            ))}
             <div>
               <h2>Company</h2>
               <Link to="/about">About Aestrox</Link>
+              <Link to="/blog">Blog</Link>
               <Link to="/contact">Contact us</Link>
               <a href={`mailto:${site.email}`}>{site.email}</a>
               <a href={`mailto:${site.supportEmail}`}>Product support</a>

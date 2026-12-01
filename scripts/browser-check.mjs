@@ -23,17 +23,18 @@ try {
   });
   const routes = [
     "/",
-    "/products/pos",
-    "/features",
-    "/hardware",
-    "/pricing",
+    "/products/pos/",
+    "/products/pos/features/",
+    "/products/pos/hardware/",
+    "/products/pos/pricing/",
+    "/blog/",
+    "/blog/what-is-kot-kitchen-order-ticket/",
     "/about",
     "/contact",
     "/privacy",
     "/terms",
     "/cookies",
-    "/integrations",
-    "/billing",
+    "/products/pos/integrations/",
   ];
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -51,7 +52,13 @@ try {
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
   console.log("Page/viewport checks passed; checking accessibility and interactions.");
-  for (const route of ["/", "/pricing", "/contact", "/features", "/privacy"]) {
+  for (const route of [
+    "/",
+    "/products/pos/pricing/",
+    "/contact",
+    "/products/pos/features/",
+    "/privacy",
+  ]) {
     await page.goto(base + route, { waitUntil: "networkidle" });
     const audit = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
@@ -68,17 +75,22 @@ try {
       })),
     });
   }
-  await page.goto(base + "/pricing", { waitUntil: "networkidle" });
+  await page.goto(base + "/products/pos/pricing/", { waitUntil: "networkidle" });
   await writeFile(".tmp/accessibility-report.json", JSON.stringify(reports, null, 2));
   await page.getByRole("button", { name: "Monthly", exact: true }).click();
   assert.equal(
     await page.getByRole("button", { name: "Monthly", exact: true }).getAttribute("aria-pressed"),
     "true",
   );
-  await page.getByRole("button", { name: "Contact for pricing" }).click();
+  assert.match(await page.locator(".plan-grid").innerText(), /₹499\s*\/month/);
+  const trialButton = page
+    .locator(".plan-card")
+    .first()
+    .getByRole("button", { name: "Start free trial" });
+  await trialButton.click();
   await page.getByRole("dialog").waitFor();
-  assert.match(await page.getByRole("dialog").innerText(), /Monthly billing/);
-  await page.getByRole("button", { name: "Send enquiry" }).click();
+  assert.match(await page.getByRole("dialog").innerText(), /Start your free trial/);
+  await page.getByRole("button", { name: "Request my free trial" }).click();
   assert.match(await page.getByRole("dialog").innerText(), /Enter your name/);
   assert.equal(
     await page
@@ -90,16 +102,11 @@ try {
   await page.getByLabel("Email address", { exact: true }).fill("tester@example.com");
   await page.getByLabel("Business name", { exact: true }).fill("Sample café");
   await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Send enquiry" }).click();
+  await page.getByRole("button", { name: "Request my free trial" }).click();
   assert.match(await page.getByRole("alert").innerText(), /local preview/);
   await page.keyboard.press("Escape");
   assert.equal(await page.getByRole("dialog").count(), 0);
-  assert.equal(
-    await page
-      .getByRole("button", { name: "Contact for pricing" })
-      .evaluate((el) => el === document.activeElement),
-    true,
-  );
+  assert.equal(await trialButton.evaluate((el) => el === document.activeElement), true);
   await page.screenshot({ path: ".tmp/screenshots/pricing-desktop.png", fullPage: true });
 
   await page.goto(base, { waitUntil: "networkidle" });
@@ -175,7 +182,7 @@ try {
   await page.screenshot({ path: ".tmp/screenshots/chat-desktop.png" });
   await page.keyboard.press("Escape");
   // Every real product capture loads, reserves its space and is described.
-  await page.goto(base + "/features", { waitUntil: "networkidle" });
+  await page.goto(base + "/products/pos/features/", { waitUntil: "networkidle" });
   const shots = page.locator("img.shot");
   const shotCount = await shots.count();
   assert.ok(shotCount >= 8, "the features page shows the product captures");

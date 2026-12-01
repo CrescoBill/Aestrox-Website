@@ -13,6 +13,7 @@ import { type ReactNode } from "react";
 import { SiteShell } from "@/components/site-shell";
 import { Brand } from "@/components/brand";
 import appCss from "../styles.css?url";
+import { regionScript } from "@/lib/region";
 
 function NotFoundComponent() {
   return (
@@ -99,6 +100,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
+    // Marks the visitor's pricing region before the first paint.
+    scripts: [{ children: regionScript }],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -114,7 +117,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

@@ -1,6 +1,17 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Check, ChevronDown, Mail, Minus, Monitor, Phone, Printer, Smartphone } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  CreditCard,
+  FileSpreadsheet,
+  Mail,
+  Minus,
+  Monitor,
+  Phone,
+  Printer,
+  Smartphone,
+} from "lucide-react";
 import { useDemo } from "./site-shell";
 import { ContactForm } from "./contact-form";
 import { PhoneShot, Shot } from "./product-shot";
@@ -13,19 +24,40 @@ import {
   plans,
   posFeatures,
   products,
+  formatPrice,
+  regionFor,
+  annualPerMonth,
+  annualSaving,
   type BillingPeriod,
+  type Currency,
+  type Plan,
 } from "@/data/site";
-import { companyStructuredData, pageUrl, posStructuredData, type StructuredData } from "@/data/seo";
+import { Regional } from "@/lib/region";
+import { companyStructuredData, pageUrl, posStructuredData } from "@/data/seo";
 
-const structuredDataByPath: Record<string, StructuredData> = {
+const structuredDataByPath: Record<string, object> = {
   "/": companyStructuredData,
   "/products/pos": posStructuredData,
+  "/products/pos/pricing": posStructuredData,
 };
 
-export function pageHead(title: string, description: string, path = "/") {
+type HeadOptions = {
+  /** JSON-LD for this page; defaults to the shared data for known paths. */
+  structuredData?: object;
+  /** "article" for blog posts. */
+  ogType?: "website" | "article";
+  meta?: { property?: string; name?: string; content: string }[];
+};
+
+export function pageHead(
+  title: string,
+  description: string,
+  path = "/",
+  options: HeadOptions = {},
+) {
   const fullTitle = title.startsWith("Aestrox") ? title : `${title} | Aestrox`;
   const url = pageUrl(path);
-  const structuredData = structuredDataByPath[path];
+  const structuredData = options.structuredData ?? structuredDataByPath[path];
   return {
     meta: [
       { title: fullTitle },
@@ -34,7 +66,8 @@ export function pageHead(title: string, description: string, path = "/") {
       { property: "og:description", content: description },
       { property: "og:url", content: url },
       { property: "og:locale", content: "en_IN" },
-      { property: "og:type", content: "website" },
+      { property: "og:type", content: options.ogType ?? "website" },
+      ...(options.meta ?? []),
       { property: "og:image", content: site.origin + "/social-preview.png" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
@@ -56,7 +89,15 @@ export function pageHead(title: string, description: string, path = "/") {
   };
 }
 
-export function PageIntro({ label, title, copy }: { label: string; title: string; copy: string }) {
+export function PageIntro({
+  label,
+  title,
+  copy,
+}: {
+  label: string;
+  title: string;
+  copy: ReactNode;
+}) {
   return (
     <section className="page-intro">
       <div className="container">
@@ -86,7 +127,15 @@ export function FAQSection() {
                 {faq.question}
                 <ChevronDown size={20} aria-hidden="true" />
               </summary>
-              <p>{faq.answer}</p>
+              {faq.answerInternational ? (
+                <Regional
+                  block
+                  india={<p>{faq.answer}</p>}
+                  international={<p>{faq.answerInternational}</p>}
+                />
+              ) : (
+                <p>{faq.answer}</p>
+              )}
             </details>
           ))}
         </div>
@@ -160,7 +209,7 @@ export function PricingSection() {
     <section className="section pricing-section" aria-labelledby="pricing-title">
       <div className="container">
         <div className="pricing-head">
-          <h2 id="pricing-title">Two plans. Pick what your floor needs.</h2>
+          <h2 id="pricing-title">Simple pricing. Pick what your floor needs.</h2>
           <p>
             Lite runs a fast counter. Standard adds tables, the kitchen and your whole team. Both
             start with a {site.trialDays}-day free trial of everything.
@@ -168,36 +217,50 @@ export function PricingSection() {
           <div className="billing-toggle" role="group" aria-label="Billing period">
             {(["Monthly", "Annual"] as const).map((value) => (
               <button key={value} aria-pressed={period === value} onClick={() => setPeriod(value)}>
-                {value}
+                {value === "Annual" ? "Yearly" : value}
+                {value === "Annual" ? (
+                  <span className="toggle-save">
+                    Save{" "}
+                    <Regional
+                      india={`${annualSaving(plans[0], "INR")}%`}
+                      international={`${annualSaving(plans[0], "USD")}%`}
+                    />
+                  </span>
+                ) : null}
               </button>
             ))}
           </div>
         </div>
 
         <div className="plan-grid">
-          {plans.map((plan) => (
-            <article
-              className={`plan-card${plan.name === "Standard" ? " plan-card-featured" : ""}`}
-              key={plan.name}
-            >
-              <div className="plan-top">
-                <h3>{plan.name}</h3>
-                {plan.name === "Standard" ? <span className="plan-badge">Everything</span> : null}
-              </div>
-              <p className="plan-description">{plan.summary}</p>
-              <p className="plan-best-for">{plan.bestFor}</p>
-              <div className="price-label">
-                {plan.name === "Lite" ? "Lower cost, counter first" : "Full restaurant setup"}
-              </div>
-              <p className="plan-billing">{period} billing · quoted for your business</p>
-              <button
-                className={`button ${plan.name === "Standard" ? "button-primary" : "button-quiet"}`}
-                onClick={() => demo({ kind: "pricing", billingPeriod: period, plan: plan.name })}
+          {plans.map((plan) => {
+            const featured = plan.name === "Standard";
+            return (
+              <article
+                className={`plan-card${featured ? " plan-card-featured" : ""}`}
+                key={plan.name}
               >
-                Get a {plan.name} quote
-              </button>
-            </article>
-          ))}
+                <div className="plan-top">
+                  <h3>{plan.name}</h3>
+                  {featured ? <span className="plan-badge">Best for restaurants</span> : null}
+                </div>
+                <p className="plan-description">{plan.summary}</p>
+                <p className="plan-best-for">{plan.bestFor}</p>
+                <Regional
+                  block
+                  india={<PlanPrice plan={plan} period={period} currency="INR" />}
+                  international={<PlanPrice plan={plan} period={period} currency="USD" />}
+                />
+                <button
+                  className={`button ${featured ? "button-primary" : "button-quiet"}`}
+                  onClick={() => demo({ kind: "trial", billingPeriod: period, plan: plan.name })}
+                >
+                  Start free trial
+                </button>
+                <p className="plan-trial">{site.trialDays} days free. Setup help included.</p>
+              </article>
+            );
+          })}
         </div>
 
         <div className="plan-compare" role="region" aria-labelledby="compare-title" tabIndex={0}>
@@ -229,11 +292,55 @@ export function PricingSection() {
           </table>
         </div>
         <p className="pricing-footnote">
-          Prices are confirmed in writing before you start. Every new business can try all of
-          Standard free for {site.trialDays} days.
+          <Regional
+            india="Prices in Indian rupees, including GST."
+            international="Prices in US dollars, including tax."
+          />{" "}
+          Every new business can try all of Standard free for {site.trialDays} days.
         </p>
       </div>
     </section>
+  );
+}
+
+function PlanPrice({
+  plan,
+  period,
+  currency,
+}: {
+  plan: Plan;
+  period: BillingPeriod;
+  currency: Currency;
+}) {
+  const prices = plan.prices[currency];
+  const price = (amount: number) => formatPrice(amount, currency);
+  if (period === "Annual") {
+    return (
+      <div className="plan-price" aria-live="polite">
+        <p className="price-line">
+          <span className="sr-only">Was </span>
+          <s className="price-was">{price(prices.annualList)}</s>
+          <span className="sr-only">, now </span>
+          <strong className="price-now">{price(prices.annual)}</strong>
+          <span className="price-unit">/year, {regionFor(currency).taxNote}</span>
+        </p>
+        <p className="price-note">
+          <span className="price-save">Save {price(prices.annualList - prices.annual)}</span>
+          Just {price(annualPerMonth(plan, currency))} a month, billed yearly
+        </p>
+      </div>
+    );
+  }
+  return (
+    <div className="plan-price" aria-live="polite">
+      <p className="price-line">
+        <strong className="price-now">{price(prices.monthly)}</strong>
+        <span className="price-unit">/month, {regionFor(currency).taxNote}</span>
+      </p>
+      <p className="price-note">
+        Billed monthly. Pay yearly and save {annualSaving(plan, currency)}%.
+      </p>
+    </div>
   );
 }
 
@@ -266,7 +373,7 @@ export function BillingPage() {
               <button className="button button-primary" onClick={() => demo({ kind: "trial" })}>
                 Start your free trial
               </button>
-              <Link className="button button-quiet" to="/features">
+              <Link className="button button-quiet" to="/products/pos/features">
                 See all features
               </Link>
             </div>
@@ -350,8 +457,8 @@ export function BillingPage() {
               visual={<ShotStage name="transactions" secondary="receipt" tone="paper" />}
             >
               <p>
-                Record cash, card or UPI payments taken through your existing setup. Every sale gets
-                a numbered receipt you can find, reprint or reverse later.
+                Settle bills by cash, card or UPI. Every sale gets a numbered receipt with CGST and
+                SGST that you can find, reprint or reverse later.
               </p>
             </FeatureRow>
           </div>
@@ -414,7 +521,7 @@ export function HardwarePage() {
       <PageIntro
         label="Devices & printing"
         title="Start with the right setup."
-        copy="Your device, printer and connection should work together. We’ll help you understand what fits before you buy."
+        copy="Run Aestrox POS on the computers, tablets and Android phones you already use, and print receipts on the printer that suits your counter."
       />
       <section className="section">
         <div className="container hardware-layout">
@@ -432,11 +539,11 @@ export function HardwarePage() {
                 "58 mm and 80 mm receipt layouts",
                 "A4 for a standard office printer",
                 "Browser printing through your device’s print dialog",
-                "Direct printing from the Android app to a compatible printer",
+                "Direct printing from the Android app to USB, Bluetooth and network printers",
               ]}
             />
             <button className="button button-primary" onClick={() => demo()}>
-              Check my printer setup
+              Help me set up my printer
             </button>
           </div>
         </div>
@@ -452,17 +559,17 @@ export function HardwarePage() {
                 [
                   Monitor,
                   "Web",
-                  "Use Aestrox in a modern browser on a computer or tablet. Printing uses the options your device makes available.",
+                  "Use Aestrox in a modern browser on a computer or tablet, and print through your device's print dialog.",
                 ],
                 [
                   Smartphone,
                   "Android",
-                  "Use the Android app on phones and tablets, with direct printing to a compatible thermal printer.",
+                  "Use the Android app on phones and tablets, with direct printing to thermal receipt printers.",
                 ],
                 [
                   Printer,
                   "Your printer",
-                  "USB, Bluetooth and network printers need the right device and connection. Share your exact model so we can check it.",
+                  "Connect USB, Bluetooth and network thermal printers. Tell us your model and our team will help you set it up.",
                 ],
               ] as const
             ).map(([Icon, title, copy]) => (
@@ -485,9 +592,23 @@ export function PricingPage() {
   return (
     <main id="main">
       <PageIntro
-        label="Plans & pricing"
-        title="Let’s find your fit."
-        copy={`Choose monthly or annual billing. Contact us for a quote, or start with a ${site.trialDays}-day free trial.`}
+        label="Aestrox POS pricing"
+        title="Plans that fit your floor."
+        copy={
+          <>
+            From{" "}
+            <Regional
+              india={formatPrice(plans[0].prices.INR.monthly, "INR")}
+              international={formatPrice(plans[0].prices.USD.monthly, "USD")}
+            />{" "}
+            a month, or save{" "}
+            <Regional
+              india={`${annualSaving(plans[0], "INR")}%`}
+              international={`${annualSaving(plans[0], "USD")}%`}
+            />{" "}
+            when you pay yearly. Start with a {site.trialDays}-day free trial.
+          </>
+        }
       />
       <PricingSection />
       <FAQSection />
@@ -549,12 +670,12 @@ export function AboutPage() {
               <strong>Mangalore, India</strong>
               <a href={`tel:${site.phone}`}>{site.phoneDisplay}</a>
             </li>
-            <li>
-              <strong>Dubai, UAE</strong>
-              {site.dubaiPhone ? (
+            {site.dubaiPhone ? (
+              <li>
+                <strong>Dubai, UAE</strong>
                 <a href={`tel:${site.dubaiPhone}`}>{site.dubaiPhoneDisplay}</a>
-              ) : null}
-            </li>
+              </li>
+            ) : null}
             <li>
               <strong>Dublin, Ireland</strong>
               <a href={`tel:${site.irelandPhone}`}>{site.irelandPhoneDisplay}</a>
@@ -633,25 +754,51 @@ export function IntegrationsPage() {
   return (
     <main id="main">
       <PageIntro
-        label="Your wider setup"
-        title="Plan your integrations with us."
-        copy="Your business already has its own way of working. Tell us what needs to connect."
+        label="Integrations"
+        title="Works with the way you already run."
+        copy="Aestrox POS connects to your printers, your payment methods and the spreadsheets your accountant uses."
       />
       <section className="section">
-        <div className="container narrow-copy">
-          <h2>Check what works with your setup.</h2>
-          <p>
-            Payment providers, accounting tools and delivery platforms all have their own
-            requirements. We don’t list an integration as available until it’s ready for use.
-          </p>
-          <p>
-            Today, Aestrox POS records payments confirmed through your existing payment setup.
-            Automatic payment verification, accounting sync and delivery-platform connections aren’t
-            included in the current product.
-          </p>
-          <button className="button button-primary" onClick={() => demo()}>
-            Discuss my requirements
-          </button>
+        <div className="container">
+          <div className="device-grid device-grid-4">
+            {(
+              [
+                [
+                  Printer,
+                  "Receipt and kitchen printers",
+                  "USB, Bluetooth and network thermal printers from the Android app, and any printer from the browser. 58 mm, 80 mm and A4 layouts.",
+                ],
+                [
+                  CreditCard,
+                  "Cash, card and UPI",
+                  "Settle each bill by cash, card or UPI. Every payment is saved on its receipt and in your payment mix.",
+                ],
+                [
+                  FileSpreadsheet,
+                  "Excel in and out",
+                  "Import your menu from Excel, PDF or a photo, and export your sales to Excel for your accountant.",
+                ],
+                [
+                  Smartphone,
+                  "Web and Android",
+                  "The same workspace in the browser and in the Android app, shared by your whole team.",
+                ],
+              ] as const
+            ).map(([Icon, title, copy]) => (
+              <article key={title}>
+                <Icon size={28} strokeWidth={1.5} aria-hidden="true" />
+                <h3>{title}</h3>
+                <p>{copy}</p>
+              </article>
+            ))}
+          </div>
+          <div className="narrow-copy integrations-cta">
+            <h2>Using something else?</h2>
+            <p>Tell us the tools you use today and our team will plan your setup with you.</p>
+            <button className="button button-primary" onClick={() => demo()}>
+              Plan my setup
+            </button>
+          </div>
         </div>
       </section>
       <BottomCTA />

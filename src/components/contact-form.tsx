@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { Check, LoaderCircle } from "lucide-react";
-import { site, type Enquiry } from "@/data/site";
+import { site, type Enquiry, type PriceRegion } from "@/data/site";
+import { currentRegion } from "@/lib/region";
 
 export function ContactForm({ enquiry = { kind: "contact" } }: { enquiry?: Enquiry }) {
   const id = useId();
@@ -11,6 +12,8 @@ export function ContactForm({ enquiry = { kind: "contact" } }: { enquiry?: Enqui
   const controller = useRef<AbortController | null>(null);
   const busy = useRef(false);
   const successRef = useRef<HTMLDivElement>(null);
+  const [priceRegion, setPriceRegion] = useState<PriceRegion>("india");
+  useEffect(() => setPriceRegion(currentRegion()), []);
   useEffect(() => () => controller.current?.abort(), []);
   useEffect(() => {
     if (status === "success") successRef.current?.focus();
@@ -118,6 +121,8 @@ export function ContactForm({ enquiry = { kind: "contact" } }: { enquiry?: Enqui
       <input type="hidden" name="enquiry" value={enquiry.kind} />
       <input type="hidden" name="billing-period" value={enquiry.billingPeriod ?? ""} />
       <input type="hidden" name="plan" value={enquiry.plan ?? ""} />
+      {/* Which prices the visitor saw: india (INR) or international (USD). */}
+      <input type="hidden" name="price-region" value={priceRegion} />
       <p className="honeypot" aria-hidden="true">
         <label>
           Leave empty
@@ -127,12 +132,7 @@ export function ContactForm({ enquiry = { kind: "contact" } }: { enquiry?: Enqui
       <div className="form-grid">
         <label htmlFor={`${id}-name`}>
           <span id={`${id}-name-label`}>Your name</span>
-          <input
-            {...fieldProps("name")}
-            autoComplete="name"
-            maxLength={100}
-            required
-          />
+          <input {...fieldProps("name")} autoComplete="name" maxLength={100} required />
           {error("name")}
         </label>
         <label htmlFor={`${id}-email`}>
@@ -148,34 +148,20 @@ export function ContactForm({ enquiry = { kind: "contact" } }: { enquiry?: Enqui
         </label>
         <label htmlFor={`${id}-business`}>
           <span id={`${id}-business-label`}>Business name</span>
-          <input
-            {...fieldProps("business")}
-            autoComplete="organization"
-            maxLength={140}
-            required
-          />
+          <input {...fieldProps("business")} autoComplete="organization" maxLength={140} required />
           {error("business")}
         </label>
         <label htmlFor={`${id}-phone`}>
           <span id={`${id}-phone-label`}>
             Phone <span className="optional">Optional</span>
           </span>
-          <input
-            {...fieldProps("phone")}
-            type="tel"
-            autoComplete="tel"
-            maxLength={30}
-          />
+          <input {...fieldProps("phone")} type="tel" autoComplete="tel" maxLength={30} />
         </label>
         <label className="field-full" htmlFor={`${id}-message`}>
           <span id={`${id}-message-label`}>
             Anything you’d like us to know? <span className="optional">Optional</span>
           </span>
-          <textarea
-            {...fieldProps("message")}
-            rows={3}
-            maxLength={2000}
-          />
+          <textarea {...fieldProps("message")} rows={3} maxLength={2000} />
         </label>
       </div>
       <div>

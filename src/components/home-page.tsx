@@ -81,7 +81,7 @@ export function HomePage() {
                 See net sales, orders and your average bill against yesterday, the busiest hour of
                 the day and how your guests paid.
               </p>
-              <Link className="text-link" to="/features">
+              <Link className="text-link" to="/products/pos/features">
                 See everything in Aestrox POS
               </Link>
             </FeatureRow>

@@ -12,17 +12,19 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as R404RouteImport } from './routes/404'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as BillingRouteImport } from './routes/billing'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CookiesRouteImport } from './routes/cookies'
-import { Route as FeaturesRouteImport } from './routes/features'
-import { Route as HardwareRouteImport } from './routes/hardware'
-import { Route as IntegrationsRouteImport } from './routes/integrations'
-import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ThanksRouteImport } from './routes/thanks'
+import { Route as BlogIndexRouteImport } from './routes/blog.index'
+import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as ProductsPosRouteImport } from './routes/products.pos'
+import { Route as ProductsPosIndexRouteImport } from './routes/products.pos.index'
+import { Route as ProductsPosFeaturesRouteImport } from './routes/products.pos.features'
+import { Route as ProductsPosHardwareRouteImport } from './routes/products.pos.hardware'
+import { Route as ProductsPosIntegrationsRouteImport } from './routes/products.pos.integrations'
+import { Route as ProductsPosPricingRouteImport } from './routes/products.pos.pricing'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -39,11 +41,6 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BillingRoute = BillingRouteImport.update({
-  id: '/billing',
-  path: '/billing',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -52,26 +49,6 @@ const ContactRoute = ContactRouteImport.update({
 const CookiesRoute = CookiesRouteImport.update({
   id: '/cookies',
   path: '/cookies',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FeaturesRoute = FeaturesRouteImport.update({
-  id: '/features',
-  path: '/features',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HardwareRoute = HardwareRouteImport.update({
-  id: '/hardware',
-  path: '/hardware',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const IntegrationsRoute = IntegrationsRouteImport.update({
-  id: '/integrations',
-  path: '/integrations',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PricingRoute = PricingRouteImport.update({
-  id: '/pricing',
-  path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -89,60 +66,100 @@ const ThanksRoute = ThanksRouteImport.update({
   path: '/thanks',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductsPosRoute = ProductsPosRouteImport.update({
   id: '/products/pos',
   path: '/products/pos',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ProductsPosIndexRoute = ProductsPosIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ProductsPosRoute,
+} as any)
+const ProductsPosFeaturesRoute = ProductsPosFeaturesRouteImport.update({
+  id: '/features',
+  path: '/features',
+  getParentRoute: () => ProductsPosRoute,
+} as any)
+const ProductsPosHardwareRoute = ProductsPosHardwareRouteImport.update({
+  id: '/hardware',
+  path: '/hardware',
+  getParentRoute: () => ProductsPosRoute,
+} as any)
+const ProductsPosIntegrationsRoute = ProductsPosIntegrationsRouteImport.update({
+  id: '/integrations',
+  path: '/integrations',
+  getParentRoute: () => ProductsPosRoute,
+} as any)
+const ProductsPosPricingRoute = ProductsPosPricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => ProductsPosRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/404': typeof R404Route
   '/about': typeof AboutRoute
-  '/billing': typeof BillingRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
-  '/features': typeof FeaturesRoute
-  '/hardware': typeof HardwareRoute
-  '/integrations': typeof IntegrationsRoute
-  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/thanks': typeof ThanksRoute
-  '/products/pos': typeof ProductsPosRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/products/pos': typeof ProductsPosRouteWithChildren
+  '/blog/': typeof BlogIndexRoute
+  '/products/pos/features': typeof ProductsPosFeaturesRoute
+  '/products/pos/hardware': typeof ProductsPosHardwareRoute
+  '/products/pos/integrations': typeof ProductsPosIntegrationsRoute
+  '/products/pos/pricing': typeof ProductsPosPricingRoute
+  '/products/pos/': typeof ProductsPosIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/404': typeof R404Route
   '/about': typeof AboutRoute
-  '/billing': typeof BillingRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
-  '/features': typeof FeaturesRoute
-  '/hardware': typeof HardwareRoute
-  '/integrations': typeof IntegrationsRoute
-  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/thanks': typeof ThanksRoute
-  '/products/pos': typeof ProductsPosRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/blog': typeof BlogIndexRoute
+  '/products/pos/features': typeof ProductsPosFeaturesRoute
+  '/products/pos/hardware': typeof ProductsPosHardwareRoute
+  '/products/pos/integrations': typeof ProductsPosIntegrationsRoute
+  '/products/pos/pricing': typeof ProductsPosPricingRoute
+  '/products/pos': typeof ProductsPosIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/404': typeof R404Route
   '/about': typeof AboutRoute
-  '/billing': typeof BillingRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
-  '/features': typeof FeaturesRoute
-  '/hardware': typeof HardwareRoute
-  '/integrations': typeof IntegrationsRoute
-  '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/thanks': typeof ThanksRoute
-  '/products/pos': typeof ProductsPosRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/products/pos': typeof ProductsPosRouteWithChildren
+  '/blog/': typeof BlogIndexRoute
+  '/products/pos/features': typeof ProductsPosFeaturesRoute
+  '/products/pos/hardware': typeof ProductsPosHardwareRoute
+  '/products/pos/integrations': typeof ProductsPosIntegrationsRoute
+  '/products/pos/pricing': typeof ProductsPosPricingRoute
+  '/products/pos/': typeof ProductsPosIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -150,66 +167,68 @@ export interface FileRouteTypes {
     | '/'
     | '/404'
     | '/about'
-    | '/billing'
     | '/contact'
     | '/cookies'
-    | '/features'
-    | '/hardware'
-    | '/integrations'
-    | '/pricing'
     | '/privacy'
     | '/terms'
     | '/thanks'
+    | '/blog/$slug'
     | '/products/pos'
+    | '/blog/'
+    | '/products/pos/features'
+    | '/products/pos/hardware'
+    | '/products/pos/integrations'
+    | '/products/pos/pricing'
+    | '/products/pos/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/404'
     | '/about'
-    | '/billing'
     | '/contact'
     | '/cookies'
-    | '/features'
-    | '/hardware'
-    | '/integrations'
-    | '/pricing'
     | '/privacy'
     | '/terms'
     | '/thanks'
+    | '/blog/$slug'
+    | '/blog'
+    | '/products/pos/features'
+    | '/products/pos/hardware'
+    | '/products/pos/integrations'
+    | '/products/pos/pricing'
     | '/products/pos'
   id:
     | '__root__'
     | '/'
     | '/404'
     | '/about'
-    | '/billing'
     | '/contact'
     | '/cookies'
-    | '/features'
-    | '/hardware'
-    | '/integrations'
-    | '/pricing'
     | '/privacy'
     | '/terms'
     | '/thanks'
+    | '/blog/$slug'
     | '/products/pos'
+    | '/blog/'
+    | '/products/pos/features'
+    | '/products/pos/hardware'
+    | '/products/pos/integrations'
+    | '/products/pos/pricing'
+    | '/products/pos/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   R404Route: typeof R404Route
   AboutRoute: typeof AboutRoute
-  BillingRoute: typeof BillingRoute
   ContactRoute: typeof ContactRoute
   CookiesRoute: typeof CookiesRoute
-  FeaturesRoute: typeof FeaturesRoute
-  HardwareRoute: typeof HardwareRoute
-  IntegrationsRoute: typeof IntegrationsRoute
-  PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   ThanksRoute: typeof ThanksRoute
-  ProductsPosRoute: typeof ProductsPosRoute
+  BlogSlugRoute: typeof BlogSlugRoute
+  ProductsPosRoute: typeof ProductsPosRouteWithChildren
+  BlogIndexRoute: typeof BlogIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -235,13 +254,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/billing': {
-      id: '/billing'
-      path: '/billing'
-      fullPath: '/billing'
-      preLoaderRoute: typeof BillingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/contact': {
       id: '/contact'
       path: '/contact'
@@ -254,34 +266,6 @@ declare module '@tanstack/react-router' {
       path: '/cookies'
       fullPath: '/cookies'
       preLoaderRoute: typeof CookiesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/features': {
-      id: '/features'
-      path: '/features'
-      fullPath: '/features'
-      preLoaderRoute: typeof FeaturesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/hardware': {
-      id: '/hardware'
-      path: '/hardware'
-      fullPath: '/hardware'
-      preLoaderRoute: typeof HardwareRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/integrations': {
-      id: '/integrations'
-      path: '/integrations'
-      fullPath: '/integrations'
-      preLoaderRoute: typeof IntegrationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pricing': {
-      id: '/pricing'
-      path: '/pricing'
-      fullPath: '/pricing'
-      preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -305,6 +289,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ThanksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/products/pos': {
       id: '/products/pos'
       path: '/products/pos'
@@ -312,24 +310,76 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsPosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/products/pos/': {
+      id: '/products/pos/'
+      path: '/'
+      fullPath: '/products/pos/'
+      preLoaderRoute: typeof ProductsPosIndexRouteImport
+      parentRoute: typeof ProductsPosRoute
+    }
+    '/products/pos/features': {
+      id: '/products/pos/features'
+      path: '/features'
+      fullPath: '/products/pos/features'
+      preLoaderRoute: typeof ProductsPosFeaturesRouteImport
+      parentRoute: typeof ProductsPosRoute
+    }
+    '/products/pos/hardware': {
+      id: '/products/pos/hardware'
+      path: '/hardware'
+      fullPath: '/products/pos/hardware'
+      preLoaderRoute: typeof ProductsPosHardwareRouteImport
+      parentRoute: typeof ProductsPosRoute
+    }
+    '/products/pos/integrations': {
+      id: '/products/pos/integrations'
+      path: '/integrations'
+      fullPath: '/products/pos/integrations'
+      preLoaderRoute: typeof ProductsPosIntegrationsRouteImport
+      parentRoute: typeof ProductsPosRoute
+    }
+    '/products/pos/pricing': {
+      id: '/products/pos/pricing'
+      path: '/pricing'
+      fullPath: '/products/pos/pricing'
+      preLoaderRoute: typeof ProductsPosPricingRouteImport
+      parentRoute: typeof ProductsPosRoute
+    }
   }
 }
+
+interface ProductsPosRouteChildren {
+  ProductsPosFeaturesRoute: typeof ProductsPosFeaturesRoute
+  ProductsPosHardwareRoute: typeof ProductsPosHardwareRoute
+  ProductsPosIntegrationsRoute: typeof ProductsPosIntegrationsRoute
+  ProductsPosPricingRoute: typeof ProductsPosPricingRoute
+  ProductsPosIndexRoute: typeof ProductsPosIndexRoute
+}
+
+const ProductsPosRouteChildren: ProductsPosRouteChildren = {
+  ProductsPosFeaturesRoute: ProductsPosFeaturesRoute,
+  ProductsPosHardwareRoute: ProductsPosHardwareRoute,
+  ProductsPosIntegrationsRoute: ProductsPosIntegrationsRoute,
+  ProductsPosPricingRoute: ProductsPosPricingRoute,
+  ProductsPosIndexRoute: ProductsPosIndexRoute,
+}
+
+const ProductsPosRouteWithChildren = ProductsPosRoute._addFileChildren(
+  ProductsPosRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   R404Route: R404Route,
   AboutRoute: AboutRoute,
-  BillingRoute: BillingRoute,
   ContactRoute: ContactRoute,
   CookiesRoute: CookiesRoute,
-  FeaturesRoute: FeaturesRoute,
-  HardwareRoute: HardwareRoute,
-  IntegrationsRoute: IntegrationsRoute,
-  PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   ThanksRoute: ThanksRoute,
-  ProductsPosRoute: ProductsPosRoute,
+  BlogSlugRoute: BlogSlugRoute,
+  ProductsPosRoute: ProductsPosRouteWithChildren,
+  BlogIndexRoute: BlogIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

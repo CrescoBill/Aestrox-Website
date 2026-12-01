@@ -1,11 +1,15 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { BillingPage, pageHead } from "@/components/product-pages";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { ProductNav } from "@/components/product-nav";
+import { products } from "@/data/site";
+
+const pos = products.find((product) => product.id === "pos")!;
+
+/** Every Aestrox POS page shares the product's own sub-navigation. */
 export const Route = createFileRoute("/products/pos")({
-  head: () =>
-    pageHead(
-      "Aestrox POS | Restaurant & Café Billing Software",
-      "Point of sale for your counter, your team and your business. Explore Aestrox POS on the web and Android.",
-      "/products/pos",
-    ),
-  component: BillingPage,
+  component: () => (
+    <>
+      <ProductNav product={pos} />
+      <Outlet />
+    </>
+  ),
 });

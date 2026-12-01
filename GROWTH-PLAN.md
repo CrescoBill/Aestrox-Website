@@ -1,12 +1,12 @@
 # Aestrox visibility plan: search, AI answers and social
 
-Date: 1 December 2026. Goal: people searching for a restaurant or café POS on
+Updated 1 December 2026. Goal: people searching for a restaurant or café POS on
 Google, Bing or an AI assistant (ChatGPT, Gemini, Perplexity, Claude, Copilot)
-find Aestrox POS, including the Android app on Google Play.
+find Aestrox POS, including the Android app on Google Play. The same system
+carries every future Aestrox product (Retail POS, CRM, marketing tools).
 
-An honest starting point: "best POS" and "best restaurant POS India" are
-dominated by established brands and by listicles on review sites. A new product
-rarely ranks for those phrases with its own homepage. It gets there in three
+"Best POS" and "best restaurant POS India" are dominated by established brands
+and by listicles on review sites. A new product gets into those answers in three
 ways, and this plan works on all three:
 
 1. **Be listed where the answers come from.** Review directories, comparison
@@ -19,186 +19,173 @@ ways, and this plan works on all three:
    and facts everywhere, so search engines and AI models are confident Aestrox
    is a real company with a real product.
 
-Results take months, not weeks, and no one can guarantee rankings.
+Rankings build over months.
 
-## Done in the website (1 December 2026)
+## Done in the website
 
-- **Canonical URLs fixed.** Every canonical, `og:url` and sitemap entry pointed at
-  `/page`, which redirects to `/page/`. Google got two signals for each page. All
-  now use the final `/page/` address, and the sitemap has `lastmod` dates.
-- **robots.txt open to AI crawlers by name**: GPTBot, OAI-SearchBot,
-  ChatGPT-User, ClaudeBot, Claude-SearchBot, PerplexityBot, Google-Extended,
-  Applebot-Extended, Bingbot, CCBot, Meta, Amazon, DuckDuckGo and others. Only the
-  chat API and the form template stay blocked.
-- **`/llms.txt` added.** A plain summary of Aestrox POS (features, plans, key pages,
-  the Play Store and web app links, contacts) for AI assistants. A test keeps its
-  facts in line with `src/data/site.ts`.
-- **Structured data.** The homepage now describes the Organization, WebSite,
-  Aestrox POS as a `SoftwareApplication` (Web and Android, with the Google Play
-  install link) and an `FAQPage`. The POS page carries the app and a breadcrumb.
-  There are no invented prices or ratings.
-- **`site.profileUrls`.** Add your Google Business Profile, Crunchbase, G2, YouTube
-  and other official profile URLs here as they go live. They are published as
-  `sameAs` links, which tie the profiles to one company.
+**Round 1 (deployed 1 December 2026)**
 
-Deploy these changes, then do the account steps below.
+- Canonical URLs, `og:url` and the sitemap use the final `/page/` addresses.
+- robots.txt welcomes search and AI crawlers by name (GPTBot, OAI-SearchBot,
+  ClaudeBot, PerplexityBot, Google-Extended, Bingbot and others).
+- `/llms.txt`: a plain summary of Aestrox POS for AI assistants.
+- Structured data for the company, the website, the app (with the Google Play
+  install link) and the FAQs.
 
-## Your account steps (one-off, about 2 hours in total)
+**Round 2 (1 December 2026)**
 
-1. **Google Search Console.** Verify `aestrox.com` (DNS record), submit
-   `https://aestrox.com/sitemap.xml`, and use URL Inspection to request indexing
-   for the homepage, `/products/pos/`, `/features/` and `/pricing/`.
-2. **Bing Webmaster Tools.** This one matters for AI visibility, because ChatGPT
-   search and Microsoft Copilot draw heavily on Bing's index. Import from Search
-   Console, submit the sitemap and turn on IndexNow. I can add automatic IndexNow
-   pings on deploy once you have the key.
+- **Product-first structure.** Every product page lives under its product:
+  `/products/pos/`, `/products/pos/features/`, `/products/pos/pricing/`,
+  `/products/pos/hardware/`, `/products/pos/integrations/`, with a product
+  sub-navigation.
+  - The old `/features`, `/pricing`, `/hardware`, `/integrations` and `/billing`
+    addresses redirect permanently (301), so existing links and search results
+    keep working.
+  - The header's Pricing link goes to the product's pricing. When a second
+    product is added to `products` in `src/data/site.ts`, it becomes a menu of
+    each product's pricing, and the footer gets a column for that product.
+- **Regional prices.** Visitors in India see INR; everyone else sees USD, set
+  for the international market rather than converted (about ₹92 to the dollar on
+  1 December 2026): Lite $19 a month or $149 a year (was $229), Standard $39 a
+  month or $299 a year (was $469). Country tiers can be added later in
+  `src/data/site.ts`. Titles and meta descriptions keep INR for Indian search.
+- **Published prices.**
+  - Lite: ₹499 a month, or ₹3,999 a year (was ₹5,999).
+  - Standard: ₹999 a month, or ₹7,999 a year (was ₹11,999).
+  - Yearly billing is the default view, showing the struck-through price, the
+    amount saved and the monthly equivalent.
+  - The prices are also in the structured data as offers, so Google and AI
+    assistants can quote them.
+- **Blog at `/blog/`** with three answer-first guides. Each has real product
+  captures, FAQs, BlogPosting, breadcrumb and FAQ structured data, links to the
+  product pages, and its own `lastmod` in the sitemap.
+  - How to choose a POS for your restaurant or café (targets "best restaurant
+    POS", "how to choose POS")
+  - What is a KOT? (targets "KOT full form", "kitchen order ticket")
+  - 58 mm vs 80 mm receipt printers (targets "thermal printer for restaurant")
+- **Positive product copy.** Payment, printer, integrations and FAQ wording now
+  says what Aestrox does. The chat assistant follows the same rule, knows the
+  prices, and its replies show links, bold text and lists.
+- **Self-maintaining sitemap.** It discovers every prerendered page, so new
+  product pages and articles are listed automatically.
+
+## Your account steps
+
+1. **Google Search Console.**
+   - Submit `https://aestrox.com/sitemap.xml` again after this deploy.
+   - Inspect `/products/pos/pricing/` and `/blog/` and request indexing.
+   - Watch the "Page indexing" report for the old addresses moving to the new ones.
+2. **Bing Webmaster Tools** (already set up).
+   - Resubmit the sitemap.
+   - Use URL Submission for the new pricing page and the three articles.
+   - Turn on IndexNow if Bing offers it for your site. Bing feeds ChatGPT search
+     and Copilot.
 3. **Google Business Profile.**
-   - Use the primary category "Software company". Add "Point of sale equipment
-     supplier" only if you sell hardware.
-   - Set the website link to `https://aestrox.com/` and write a description that
-     matches the site.
-   - Add product photos, then post weekly (a feature, a customer, a tip).
-   - Ask every trial customer for a Google review. Reviews are the biggest local
-     ranking factor.
-   - Send me the profile's share link for `profileUrls`.
-4. **Google Play listing.** This is how the app gets found.
-   - **Title** (30 characters max), for example "Aestrox POS: Restaurant Billing".
-   - **Short description** (80 characters max). Use the words people search for:
-     restaurant POS, billing, GST, KOT, café.
-   - **Long description.** Put the main keywords in the first lines, then cover the
-     features in plain sentences.
-   - **Contact details.** Set the website to `https://aestrox.com/` and use
-     `contact@aestrox.com`.
-   - Use real screenshots with captions, and ask happy customers to rate the app.
-     Ratings drive Play Store ranking.
-   - The Play listing is already public and indexed by Google. Links from the
-     website, `llms.txt` and the app's structured data now point engines and AI
-     assistants at it.
+   - Category "Software company", website `https://aestrox.com/`.
+   - Weekly posts (a feature, a guide, a customer).
+   - Ask every trial customer for a review.
+4. **Google Play listing.**
+   - Title, for example "Aestrox POS: Restaurant Billing".
+   - Short description with restaurant POS, billing, GST, KOT and café.
+   - Website `https://aestrox.com/` and real screenshots with captions.
+   - Ask happy customers to rate the app.
 
-## Content: the main lever (website)
+## Next SEO work on the website (I can build these)
 
-Each page answers one search question directly in its first paragraph, then
-goes deeper with real screenshots, a table and a short FAQ. Answer-first writing
-is what Google's AI Overviews and LLMs quote. Only claim what the product does.
-
-**Use-case landing pages** (build first):
-
-- Restaurant POS / billing software (dine-in, tables, KOT, kitchen display)
-- Café billing software
-- Bakery and sweet shop billing software
-- Quick-service and takeaway POS (token billing)
-- GST billing software for restaurants (CGST/SGST receipts, GST rate per item)
-- KOT software and kitchen display system
-- Android POS app for restaurants (links to Play Store)
-
-**Guides (blog)**, about two a month:
-
-- How to choose a restaurant POS in India: a buyer's checklist
-- GST on restaurant bills explained: rates, CGST/SGST, what the receipt must show
-- What is a KOT and why kitchens use one
-- 58 mm vs 80 mm thermal printers: which to buy for your counter
-- How to set up billing for a new café in a day
-- Cash, card and UPI at the counter: recording payments without errors
-- Reading your daily sales: the five numbers an owner should check
-
-**Comparison pages** (later, carefully):
-
-- "Aestrox POS vs [competitor]" and "[competitor] alternatives" pages get strong
-  traffic and are often quoted by AI assistants. Keep them factual and dated, and
-  fair to the other product.
-
-**Local pages.** Mangalore first, then cities where you have customers. Write one
-only when you can show real local customers or support; thin city pages hurt.
-
-The site has no blog section yet. The next build step is a `/blog` (or
-`/guides`) section with prerendered article pages, Article schema, author and
-date, and sitemap entries. The use-case landing pages can use the existing
-page system.
+1. **Use-case landing pages** under the product, each answer-first with FAQs.
+   These are the pages that rank for high-intent searches:
+   - `/products/pos/restaurants/`: restaurant POS with tables, KOT and kitchen
+     display
+   - `/products/pos/cafes/`: café billing software
+   - `/products/pos/bakeries/`: bakery and sweet shop billing
+   - `/products/pos/quick-service/`: takeaway and token billing
+   - `/products/pos/gst-billing/`: GST billing software for restaurants
+   - `/products/pos/kitchen-display/`: KOT software and kitchen display system
+   - `/products/pos/android/`: Android POS app (links to Google Play)
+2. **Two guides a month.** Next topics:
+   - How to set up billing for a new café in a day
+   - Cash, card and UPI at the counter: closing the day without mismatches
+   - Reading your daily sales: the five numbers an owner should check
+   - Half and full portions, add-ons and combos: pricing your menu in a POS
+   - Restaurant table management: turning tables faster
+   - Kitchen display vs printed KOT: which suits your kitchen
+3. **Related guides on product pages.** Link features, hardware and pricing to
+   the matching articles. Internal links help both readers and rankings.
+4. **IndexNow on every deploy.** A small key file plus a ping after each
+   production deploy, so Bing (and through it ChatGPT and Copilot) sees changes
+   within hours.
+5. **Per-page social images.** A generated preview image per product page and
+   article for better click-through when shared on WhatsApp, LinkedIn and X.
+6. **Comparison pages.** "Aestrox POS vs [competitor]" and "[competitor]
+   alternatives", factual and dated. AI assistants quote these heavily.
+7. **Video.** Embed short demo videos on product pages with VideoObject data
+   once the YouTube channel has them.
+8. **Customer stories.** Real outlets, with permission: a quote, a photo and the
+   numbers that changed. Add review data only for genuine reviews.
+9. **Retail POS launch.** Add it to `products` with its own pages, pricing,
+   `llms.txt` section and launch guide. Navigation, footer and Pricing pick it up
+   automatically.
 
 ## Backlinks and mentions (off-site)
 
-Start with the software directories. Both Google and AI assistants use them
-for "best POS" answers:
+**Software directories.** Both Google and AI assistants use them for "best POS"
+answers.
 
 - India: SoftwareSuggest, Techjockey, Capterra India, GoodFirms
 - Global: G2, Capterra, GetApp, SaaSworthy, AlternativeTo, Product Hunt
   (a launch day)
 - Company profiles: Crunchbase, LinkedIn (complete), Wellfound
 
-Local listings: Justdial, IndiaMART and Sulekha. Keep the name, phone and
-address identical to your Google Business Profile.
+**Local listings.** Justdial, IndiaMART and Sulekha, with the same name, phone
+and address as your Google Business Profile.
 
-Earned mentions:
+**Earned mentions.**
 
-- Pitch the founder story to Indian startup media (YourStory, Inc42 submissions)
-  and to food-business publications and blogs.
-- Partner with receipt-printer and hardware sellers who can list "works with
-  Aestrox POS".
-- Approach restaurant associations and local F&B communities.
-- Guest-write a practical article (for example, the GST bill guide) for an F&B
-  blog.
-- Answer questions honestly, as the company, on Reddit (r/IndianRestaurants,
-  r/smallbusiness, r/IndiaBusiness) and Quora. AI assistants quote these heavily.
-  Never post fake reviews or sockpuppet answers.
+- Startup media (YourStory and Inc42 submissions) and food-business blogs.
+- Printer and hardware sellers listing "works with Aestrox POS".
+- Restaurant associations and local F&B communities.
+- Guest articles based on the guides.
+- Honest company answers on Reddit (r/IndianRestaurants, r/smallbusiness,
+  r/IndiaBusiness) and Quora. AI assistants quote these heavily.
 
-Avoid buying links or link packages. They risk a Google penalty.
+Do not post fake reviews or buy links. Both risk penalties.
 
 ## AI assistants (GEO / AEO)
 
-- Use one canonical description everywhere (site, Play, GBP, directories,
-  LinkedIn): "Aestrox POS is restaurant and café POS billing software with GST
-  receipts, KOT and a kitchen display, on the web and Android."
-- Get mentioned on third-party pages (directories, articles, Reddit, YouTube).
-  AI models trust what others say about you more than what you say.
-- Keep `llms.txt`, the FAQ and structured data current whenever the product
-  changes.
+- One description everywhere (site, Play, GBP, directories, LinkedIn):
+  "Aestrox POS is restaurant and café POS billing software with GST receipts, KOT
+  and a kitchen display, on the web and Android, from ₹499 a month."
+- Third-party mentions matter more than your own pages.
+- Keep `public/llms.txt`, the FAQs and prices current. Tests fail the build if
+  `llms.txt` drifts from the prices, contacts or articles.
 - Each month, ask ChatGPT, Gemini, Perplexity, Claude and Copilot the same ten
   questions and note whether Aestrox appears and what they say. For example:
-  "best POS for a small café in India", "restaurant billing software with KOT",
-  "Android POS app for restaurants".
-- Wikidata/Wikipedia: wait until there is independent press coverage, or an
-  entry is likely to be removed.
+  - "best POS for a small café in India"
+  - "restaurant billing software with KOT"
+  - "Android POS app for restaurants"
 
 ## Social: organic growth
 
-The aim is reach from useful, real content, not follower count on its own.
-
 - **Instagram Reels / YouTube Shorts**, 3 or 4 a week:
-  - "Bill a table in 10 seconds" demos
-  - Before/after of a busy counter
+  - "Bill a table in 10 seconds"
   - Kitchen display in action
-  - Owner tips (GST, day-end, menu pricing)
-  - Customer stories filmed at real outlets, with permission
-- **YouTube long-form.** Setup and how-to videos (set up your menu, connect a
-  Bluetooth printer). YouTube ranks in Google and is a top source for AI answers.
-  Link every video to the site and the Play Store.
-- **LinkedIn.** Founder posts about building Aestrox, customer wins and product
-  updates. Personal profiles reach much further than the company page.
-- **Collaborations.** Mangalore food bloggers and restaurant owners who use the
-  product, tagged in posts.
-- **Every bio and description** links to the site and the Play Store, with the same
-  one-line description.
-- **Turn each blog guide into a carousel and a Reel.** One article becomes a week
-  of posts.
+  - Yearly plan price reveals
+  - Owner tips
+  - Customer stories filmed with permission
+- **YouTube long-form.** Setup videos (load your menu, connect a Bluetooth
+  printer). Link the site and the Play Store in every description.
+- **LinkedIn.** Founder posts about building Aestrox and customer wins. Personal
+  profiles reach further than the company page.
+- **Blog to social.** Turn each guide into a carousel and a Reel, and link back to
+  the article.
+- **Local collaborations.** Mangalore food creators and customer restaurants.
 
 ## Measuring progress
 
-- Search Console and Bing: impressions and clicks for the target queries, and
-  indexed pages.
-- Play Console: store listing visitors and installs by search term.
+- Search Console and Bing: impressions and clicks for target queries, indexed
+  pages.
+- Play Console: listing visitors and installs by search term.
 - Google Business Profile: searches, calls and website clicks.
-- The monthly AI-assistant check above.
-- The site has no analytics. If you want visit and sign-up data, choose a
-  privacy-friendly option (for example Netlify Analytics or Plausible). This is a
-  decision for you: it needs a cookie notice review and a provider.
-
-## Order of work
-
-1. **This week**: deploy; set up Search Console and Bing; finish GBP; Play listing
-   keywords; add profile links.
-2. **Weeks 2–4**: directory listings; blog section; the first three landing pages
-   (restaurant POS, café billing, GST billing).
-3. **Months 2–3**: two guides a month; reviews from trial customers; YouTube
-   setup videos; first press pitch.
-4. **Every month**: AI-assistant check, Search Console review, update `llms.txt`
-   and FAQs when the product changes.
+- The monthly AI-assistant check.
+- Site analytics: the site has none today. Choosing a privacy-friendly provider
+  (Netlify Analytics or Plausible) is your decision.

@@ -21,26 +21,36 @@ export const site = {
   ],
   // Shared destination for every Android app CTA and the website assistant.
   androidStoreUrl: "https://play.google.com/store/apps/details?id=com.aestrox.pos",
-  // Other official profiles that describe Aestrox (Google Business Profile,
-  // Crunchbase, G2, Capterra, YouTube...). Search engines and AI assistants use
-  // these to confirm they are the same company. Add each URL once it is live.
-  profileUrls: [] as readonly string[],
 } as const;
 
-/** Add future products here; navigation, footer and the company page list them. */
+/**
+ * Add future products here (each with its own pages under /products/<id>/).
+ * Navigation, the product sub-navigation, the footer, the company page and the
+ * Pricing menu all read this registry, so pricing always belongs to a product.
+ */
 export const products = [
   {
     id: "pos",
     name: "Aestrox POS",
     shortName: "Point of sale",
     href: "/products/pos" as const,
+    pricingHref: "/products/pos/pricing" as const,
     audience: "for cafés and restaurants",
     /** A real capture from public/product, shown on the company page. */
     image: "menu" as const,
     description:
       "Orders, kitchen tickets, tables, receipts and daily reports for cafés and restaurants, on the web and Android.",
+    pages: [
+      { label: "Overview", to: "/products/pos" },
+      { label: "Features", to: "/products/pos/features" },
+      { label: "Pricing", to: "/products/pos/pricing" },
+      { label: "Devices & printing", to: "/products/pos/hardware" },
+      { label: "Integrations", to: "/products/pos/integrations" },
+    ] as const,
   },
-];
+] as const;
+
+export type Product = (typeof products)[number];
 
 /** What every Aestrox POS workspace includes today. Keep in step with the product. */
 export const posFeatures = [
@@ -101,7 +111,7 @@ export const posFeatureAreas = [
   {
     label: "Payments & receipts",
     title: "Keep the details within reach.",
-    copy: "Record payments taken through your existing card machine or UPI. Aestrox is not a payment gateway; your team confirms each payment before recording it.",
+    copy: "Settle every bill by cash, card or UPI. Each payment is saved with its numbered receipt, so the day closes with clear records.",
     points: [
       "Cash, card and UPI",
       "Numbered receipts with CGST and SGST",
@@ -138,7 +148,108 @@ export const posFeatureAreas = [
   },
 ] as const;
 
-export const faqs = [
+export type EnquiryKind = "trial" | "demo" | "pricing" | "android" | "contact";
+export type BillingPeriod = "Monthly" | "Annual";
+export type PlanName = "Lite" | "Standard";
+export type Enquiry = { kind: EnquiryKind; billingPeriod?: BillingPeriod; plan?: PlanName };
+
+/**
+ * Pricing regions. Visitors in India see INR; everyone else sees USD. The USD
+ * prices are set for the international market, not converted from INR (about
+ * ₹92 to the dollar on 1 December 2026). Add country tiers here later.
+ */
+export type Currency = "INR" | "USD";
+export type PriceRegion = "india" | "international";
+/** All published prices include tax: GST in India, applicable taxes elsewhere. */
+export const priceRegions = {
+  india: {
+    currency: "INR",
+    label: "India",
+    taxNote: "incl. GST",
+    taxSentence: "Prices include GST.",
+  },
+  international: {
+    currency: "USD",
+    label: "Outside India",
+    taxNote: "incl. tax",
+    taxSentence: "Prices include tax.",
+  },
+} as const satisfies Record<
+  PriceRegion,
+  { currency: Currency; label: string; taxNote: string; taxSentence: string }
+>;
+export const regionFor = (currency: Currency) =>
+  currency === "INR" ? priceRegions.india : priceRegions.international;
+
+/** Whole currency units with local grouping: ₹11,999 or $469. */
+export function formatPrice(amount: number, currency: Currency) {
+  return currency === "INR"
+    ? "₹" + amount.toLocaleString("en-IN")
+    : "$" + amount.toLocaleString("en-US");
+}
+
+/** Kept for INR-only copy such as llms.txt checks. */
+export const formatRupees = (amount: number) => formatPrice(amount, "INR");
+
+type PlanPrices = { monthly: number; annual: number; annualList: number };
+
+/**
+ * Aestrox POS plans and their published prices in whole currency units.
+ * `annualList` is the full yearly price shown struck through beside `annual`.
+ */
+export const plans = [
+  {
+    name: "Lite",
+    summary: "Fast billing for the counter.",
+    bestFor: "Cafés, bakeries, takeaways and quick-service counters",
+    prices: {
+      INR: { monthly: 499, annual: 3999, annualList: 5999 },
+      USD: { monthly: 19, annual: 149, annualList: 229 },
+    },
+  },
+  {
+    name: "Standard",
+    summary: "Your counter, your tables, your kitchen and your whole team.",
+    bestFor: "Restaurants with dine-in tables and a kitchen",
+    prices: {
+      INR: { monthly: 999, annual: 7999, annualList: 11999 },
+      USD: { monthly: 39, annual: 299, annualList: 469 },
+    },
+  },
+] as const satisfies readonly {
+  name: PlanName;
+  summary: string;
+  bestFor: string;
+  prices: Record<Currency, PlanPrices>;
+}[];
+
+export type Plan = (typeof plans)[number];
+
+/** Effective monthly cost of the annual plan, rounded to the whole unit. */
+export const annualPerMonth = (plan: Plan, currency: Currency) =>
+  Math.round(plan.prices[currency].annual / 12);
+/** Percentage saved on the annual plan against its full yearly price. */
+export const annualSaving = (plan: Plan, currency: Currency) =>
+  Math.round((1 - plan.prices[currency].annual / plan.prices[currency].annualList) * 100);
+
+const [lite, standard] = plans;
+
+/** The pricing FAQ answer in one currency. */
+function pricingAnswer(currency: Currency) {
+  const price = (plan: Plan, key: keyof PlanPrices) =>
+    formatPrice(plan.prices[currency][key], currency);
+  return `Lite is ${price(lite, "monthly")} a month and Standard is ${price(standard, "monthly")} a month. Pay yearly and Lite is ${price(lite, "annual")} a year (was ${price(lite, "annualList")}) and Standard is ${price(standard, "annual")} a year (was ${price(standard, "annualList")}). ${regionFor(currency).taxSentence} Lite covers billing, GST receipts, discounts, the menu and reports. Standard adds tables, kitchen tickets (KOT), the kitchen display and waiter and kitchen accounts. Every plan starts with a ${site.trialDays}-day free trial.`;
+}
+
+export type Faq = {
+  question: string;
+  /** Shown to visitors in India and used in structured data. */
+  answer: string;
+  /** Shown instead of `answer` to visitors outside India, when prices differ. */
+  answerInternational?: string;
+};
+
+export const faqs: readonly Faq[] = [
   {
     question: "What is Aestrox?",
     answer:
@@ -152,27 +263,26 @@ export const faqs = [
   {
     question: "What devices can I use?",
     answer:
-      "You can use Aestrox POS on computers, tablets and phones. Contact us to check your device and printer setup before buying hardware.",
+      "Aestrox POS works in the browser on computers and tablets, and as an Android app on phones and tablets. Our team helps you pick the right device and printer for your counter.",
   },
   {
-    question: "How does pricing work?",
-    answer:
-      "There are two plans. Lite covers billing, receipts, menu and reports at a lower cost. Standard adds tables, kitchen tickets, the kitchen display and waiter and kitchen accounts. Both have monthly or annual billing and a 14-day free trial. Contact our team for a quote; we confirm your subscription terms before you start.",
+    question: "How much does Aestrox POS cost?",
+    answer: pricingAnswer("INR"),
+    answerInternational: pricingAnswer("USD"),
   },
   {
     question: "How do I start the free trial?",
-    answer:
-      "Select Start your free trial and share your business details. Our team will contact you to set up your 14-day trial and help you get started. Submitting the form does not create a paid subscription.",
+    answer: `Select Start your free trial and share your business details. Our team will contact you to set up your ${site.trialDays}-day trial and help you get your menu and team ready.`,
   },
   {
     question: "Can I use my existing printer?",
     answer:
-      "Often, but compatibility needs to be checked. Browser printing uses the printer options available on your device. Direct thermal printing depends on your setup and supported adapters. Send us the printer model and connection type so we can help you check it.",
+      "In most cases, yes. The Android app prints straight to USB, Bluetooth and network thermal receipt printers, and the browser prints to any printer your computer uses, in 58 mm, 80 mm or A4. Send us your printer model and we will help you connect it.",
   },
   {
-    question: "Does Aestrox process card or UPI payments?",
+    question: "Which payment methods can I accept?",
     answer:
-      "You can record cash, card or UPI payments received through your existing payment setup. Aestrox does not currently process payments or automatically verify them with your bank. Your team confirms payment before recording it.",
+      "Cash, card and UPI. Choose the method at checkout and it is saved on the receipt, in your transactions and in the payment mix on your sales dashboard.",
   },
   {
     question: "Can my team work across more than one location?",
@@ -182,25 +292,6 @@ export const faqs = [
   {
     question: "How do I get help after getting started?",
     answer: `Contact ${site.supportEmail} for product support. For a new setup, a demo or a pricing question, use ${site.email} or call our India sales number ${site.phoneDisplay}.`,
-  },
-];
-
-export type EnquiryKind = "trial" | "demo" | "pricing" | "android" | "contact";
-export type BillingPeriod = "Monthly" | "Annual";
-export type PlanName = "Lite" | "Standard";
-export type Enquiry = { kind: EnquiryKind; billingPeriod?: BillingPeriod; plan?: PlanName };
-
-/** Aestrox POS plans. Prices are quoted, never published (see DESIGN.md). */
-export const plans: readonly { name: PlanName; summary: string; bestFor: string }[] = [
-  {
-    name: "Lite",
-    summary: "Fast billing for the counter, at a lower price.",
-    bestFor: "Cafés, bakeries, takeaways and quick-service counters",
-  },
-  {
-    name: "Standard",
-    summary: "Your counter, your tables, your kitchen and your whole team.",
-    bestFor: "Restaurants with dine-in tables and a kitchen",
   },
 ];
 

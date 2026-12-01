@@ -92,7 +92,7 @@ describe("Sales assistant boundary", () => {
     expect(payload.stream).toBe(true);
     expect(payload.include_reasoning).toBe(false);
     expect(payload.messages[0].role).toBe("system");
-    expect(payload.messages[0].content).toContain("monthly or annual");
+    expect(payload.messages[0].content).toContain("Lite: ₹499 a month");
     expect(payload.messages[0].content).toContain("- Kitchen:");
   });
   it("does not leak upstream errors or claim success for an empty reply", async () => {
@@ -128,10 +128,16 @@ describe("Sales assistant boundary", () => {
       message: "The response was interrupted.",
     });
   });
-  it("documents real limitations in the grounding", () => {
+  it("keeps the assistant positive without inventing capabilities", () => {
     const prompt = buildSystemPrompt();
     expect(prompt).toContain("Aestrox is the parent");
-    expect(prompt).toContain("does not currently process payments");
+    expect(prompt).toContain("Never volunteer what it does not do");
+    expect(prompt).toContain("Do not claim card or UPI processing");
+    expect(prompt).toContain("Standard: ₹999 a month, or ₹7,999 a year");
+    expect(prompt).not.toContain("$39");
+    const international = buildSystemPrompt("international");
+    expect(international).toContain("Standard: $39 a month, or $299 a year");
+    expect(international).not.toContain("₹999");
     expect(prompt).toContain("You have no account access");
   });
 });
