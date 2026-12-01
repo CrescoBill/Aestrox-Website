@@ -15,17 +15,25 @@ import {
   products,
   type BillingPeriod,
 } from "@/data/site";
-import { companyStructuredData } from "@/data/seo";
+import { companyStructuredData, pageUrl, posStructuredData, type StructuredData } from "@/data/seo";
+
+const structuredDataByPath: Record<string, StructuredData> = {
+  "/": companyStructuredData,
+  "/products/pos": posStructuredData,
+};
 
 export function pageHead(title: string, description: string, path = "/") {
   const fullTitle = title.startsWith("Aestrox") ? title : `${title} | Aestrox`;
+  const url = pageUrl(path);
+  const structuredData = structuredDataByPath[path];
   return {
     meta: [
       { title: fullTitle },
       { name: "description", content: description },
       { property: "og:title", content: fullTitle },
       { property: "og:description", content: description },
-      { property: "og:url", content: site.origin + path },
+      { property: "og:url", content: url },
+      { property: "og:locale", content: "en_IN" },
       { property: "og:type", content: "website" },
       { property: "og:image", content: site.origin + "/social-preview.png" },
       { property: "og:image:width", content: "1200" },
@@ -36,16 +44,15 @@ export function pageHead(title: string, description: string, path = "/") {
       { name: "twitter:description", content: description },
       { name: "twitter:image", content: site.origin + "/social-preview.png" },
     ],
-    links: [{ rel: "canonical", href: site.origin + path }],
-    scripts:
-      path === "/"
-        ? [
-            {
-              type: "application/ld+json",
-              children: JSON.stringify(companyStructuredData).replace(/</g, "\\u003c"),
-            },
-          ]
-        : [],
+    links: [{ rel: "canonical", href: url }],
+    scripts: structuredData
+      ? [
+          {
+            type: "application/ld+json",
+            children: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          },
+        ]
+      : [],
   };
 }
 

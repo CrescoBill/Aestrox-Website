@@ -21,6 +21,10 @@ export const site = {
   ],
   // Shared destination for every Android app CTA and the website assistant.
   androidStoreUrl: "https://play.google.com/store/apps/details?id=com.aestrox.pos",
+  // Other official profiles that describe Aestrox (Google Business Profile,
+  // Crunchbase, G2, Capterra, YouTube...). Search engines and AI assistants use
+  // these to confirm they are the same company. Add each URL once it is live.
+  profileUrls: [] as readonly string[],
 } as const;
 
 /** Add future products here; navigation, footer and the company page list them. */

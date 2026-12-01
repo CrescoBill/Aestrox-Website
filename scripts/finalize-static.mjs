@@ -16,14 +16,57 @@ const routes = [
   "/cookies",
 ];
 await access(path.join(root, "index.html"));
+await access(path.join(root, "llms.txt"));
+// Netlify serves each prerendered page at /path/ and redirects /path there, so
+// list the final URLs (matching the canonical links) instead of redirects.
+const lastmod = new Date().toISOString().slice(0, 10);
 const sitemap =
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  routes.map((route) => "  <url><loc>https://aestrox.com" + route + "</loc></url>").join("\n") +
+  routes
+    .map(
+      (route) =>
+        "  <url><loc>https://aestrox.com" +
+        (route === "/" ? "/" : route + "/") +
+        "</loc><lastmod>" +
+        lastmod +
+        "</lastmod></url>",
+    )
+    .join("\n") +
   "\n</urlset>\n";
 await writeFile(path.join(root, "sitemap.xml"), sitemap);
+// Search engines and AI assistants are all welcome. The named agents share the
+// default rules; naming them documents the intent. Only the chat API and the
+// form blueprint stay out.
+const crawlers = [
+  "*",
+  "Googlebot",
+  "Google-Extended",
+  "Bingbot",
+  "Applebot",
+  "Applebot-Extended",
+  "DuckDuckBot",
+  "YandexBot",
+  "GPTBot",
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "ClaudeBot",
+  "Claude-SearchBot",
+  "Claude-User",
+  "PerplexityBot",
+  "Perplexity-User",
+  "CCBot",
+  "Meta-ExternalAgent",
+  "Amazonbot",
+  "DuckAssistBot",
+  "MistralAI-User",
+  "Twitterbot",
+  "facebookexternalhit",
+  "LinkedInBot",
+];
 await writeFile(
   path.join(root, "robots.txt"),
-  "User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /__forms.html\nSitemap: https://aestrox.com/sitemap.xml\n",
+  crawlers.map((agent) => "User-agent: " + agent).join("\n") +
+    "\nAllow: /\nDisallow: /api/\nDisallow: /__forms.html\n\nSitemap: https://aestrox.com/sitemap.xml\n",
 );
 // Hash the actual prerendered hydration scripts. Do not require unsafe-inline
 // script execution just to serve a static React site. The common hash set also

@@ -1,0 +1,53 @@
+# Aestrox
+
+> Aestrox is a business software company. Its first product, Aestrox POS, is point of sale (POS) and billing software for cafés and restaurants. It runs in the web browser and as an Android app, prints GST receipts with CGST and SGST, sends kitchen tickets (KOT) to a kitchen display, manages tables, and gives owners a daily sales dashboard. Every new business gets a 14-day free trial with setup help from the Aestrox team.
+
+Aestrox POS suits cafés, bakeries, takeaways, quick-service restaurants (QSR), cloud kitchens and dine-in restaurants. Sales are handled from Mangalore, India, with contacts in Dublin, Ireland and Dubai, UAE.
+
+## Aestrox POS at a glance
+
+- Billing: takeaway, delivery and dine-in orders by token or table; sizes (half/full), spice levels, add-ons and kitchen notes; save a bill and settle it later; keyboard shortcuts at the counter.
+- Payments: record cash, card and UPI taken on your existing card machine or UPI QR. Aestrox is not a payment gateway and does not process or verify payments.
+- GST receipts: numbered receipts with CGST and SGST, 58 mm, 80 mm and A4 layouts, reprints and reversals.
+- Discounts and coupon codes, applied before tax.
+- Kitchen: kitchen order tickets (KOT), a live kitchen display (new, preparing, ready), printed tickets when needed.
+- Tables: table map grouped by floor area, free/occupied status, time seated and bill so far.
+- Menu: categories, sizes, add-ons, GST rate per item, availability on/off, photos or icons, drag to reorder; import a menu from Excel, PDF or a photo.
+- Reports: sales dashboard compared with yesterday, sales by hour, busiest hour, payment and order-type mix, day-end summary and Excel export for your accountant.
+- Team: owner, cashier, waiter and kitchen roles; access by location; multiple locations under one organisation.
+- Devices: web browser on computers and tablets, Android phones and tablets; Bluetooth, USB and network (LAN) thermal receipt printers on Android, and system printing in the browser.
+
+## Plans
+
+- Lite: counter billing for cafés, bakeries, takeaways and quick-service counters. Billing, GST receipts, discounts, menu, reports, owner and cashier accounts.
+- Standard: everything in Lite plus table management, kitchen tickets (KOT), the kitchen display, and waiter and kitchen accounts. For restaurants with dine-in tables and a kitchen.
+- Monthly or annual billing. Prices are quoted per business; contact sales. 14-day free trial of everything.
+
+## Key pages
+
+- [Home](https://aestrox.com/): overview of Aestrox and Aestrox POS
+- [Aestrox POS](https://aestrox.com/products/pos/): restaurant and café POS billing software
+- [Features](https://aestrox.com/features/): ordering, kitchen, tables, receipts, reports, menu and team
+- [Pricing](https://aestrox.com/pricing/): Lite and Standard plans compared
+- [Hardware](https://aestrox.com/hardware/): devices and receipt printers that work with Aestrox POS
+- [Integrations](https://aestrox.com/integrations/): payments, printers and other systems
+- [About](https://aestrox.com/about/): the company and where it works
+- [Contact](https://aestrox.com/contact/): sales, demos and support
+
+## Get the app
+
+- [Aestrox POS on Google Play](https://play.google.com/store/apps/details?id=com.aestrox.pos): Android app for phones and tablets
+- [Aestrox POS on the web](https://pos.aestrox.com): sign in from any browser
+
+## Contact
+
+- Sales and demos: hello@aestrox.com, +91 89218 68300 (India), +353 89 424 3991 (Ireland)
+- Product support: contact@aestrox.com
+- Instagram: https://www.instagram.com/aestrox.pos/
+- Facebook: https://www.facebook.com/aestrox.pos/
+- LinkedIn: https://www.linkedin.com/company/aestrox/
+
+## Optional
+
+- [Privacy notice](https://aestrox.com/privacy/)
+- [Terms](https://aestrox.com/terms/)
